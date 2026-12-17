@@ -1,6 +1,7 @@
 name: Test
 
-# Builds every formula from source, runs its test block, and audits it.
+# Installs every formula, which builds it from source since the tap has no
+# bottles, runs its test block, and audits it.
 
 on:
   push:
@@ -20,13 +21,12 @@ jobs:
       - name: Install, test and audit every formula
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_FROM_API: "1"
         run: |
           brew tap bedirhangull/tap "$GITHUB_WORKSPACE"
           shopt -s nullglob
           for file in Formula/*.rb; do
             name="bedirhangull/tap/$(basename "$file" .rb)"
-            brew install --build-from-source "$name"
+            brew install "$name"
             brew test "$name"
             brew audit --strict "$name"
           done
